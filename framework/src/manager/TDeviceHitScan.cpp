@@ -14,6 +14,7 @@
 #include "TStorePixHit.h"
 #include <stdexcept>
 #include <iostream>
+#include <csignal>
 #include <bitset>
 #include <string.h>
 
@@ -160,6 +161,7 @@ unsigned int TDeviceHitScan::GetNHits() const
 void TDeviceHitScan::InitScanParameters()
 {
     fNTriggers = fScanConfig->GetNInj();
+
 }
 
 //___________________________________________________________________
@@ -175,38 +177,46 @@ unsigned int TDeviceHitScan::ReadEventData( const unsigned int iboard, int nTrig
 {
     unsigned char buffer[1024*4000];
     int n_bytes_data, n_bytes_header, n_bytes_trailer;
-        
     unsigned int itrg = 0;
-    unsigned int nTrials = 0;
+    uint32_t trgCount =0;
+    //unsigned int nTrials = 0;
     uint32_t trgNum = 0;
 	uint64_t trgTime = 0;
     unsigned int uniqueBoardId = fDevice->GetUniqueBoardId(); 
 
-    if ( nTriggers <= 0 ) nTriggers = fNTriggers;
-    
+    if ( nTriggers <= 0 ) nTriggers = 1;
     while( itrg < nTriggers * fDevice->GetNWorkingChipsPerBoard( iboard ) ) {
         
         unsigned int nBad  = 0;
         int readDataFlag = (fDevice->GetBoard( iboard ))->ReadEventData(n_bytes_data, buffer);
-        
+        signal(SIGINT, signalHandler);
+        if (follow1==true){
+            cout<<"Arret du système"<<endl;
+            break;
+        }
         if ( readDataFlag == MosaicDict::kEMPTY_EVENT ) {
             
             // no event available in buffer yet, wait a bit
-            usleep(100);
-            nTrials ++;
-            if ( nTrials == TDeviceHitScan::MAXTRIALS ) {
-                if ( GetVerboseLevel() > kSILENT ) {
-                    cout << "TDeviceHitScan::ReadEventData() - board "
-                    << std::dec << uniqueBoardId
-                    << " , reached " << nTrials
-                    << " timeouts, giving up on this point." << endl;
-                }
-                itrg = nTriggers * fDevice->GetNWorkingChipsPerBoard( iboard ) ;
-                fErrorCounter->IncrementNTimeout();
-                nTrials = 0;
+            // usleep(100);
+            // nTrials ++;
+            // if ( nTrials == TDeviceHitScan::MAXTRIALS ) {
+            //     if ( GetVerboseLevel() > kSILENT ) {
+            //         cout << "TDeviceHitScan::ReadEventData() - board "
+            //         << std::dec << uniqueBoardId
+            //         << " , reached " << nTrials
+            //         << " timeouts, giving up on this point." << endl;
+            //     }
+            //     itrg = nTriggers * fDevice->GetNWorkingChipsPerBoard( iboard ) ;
+            //     fErrorCounter->IncrementNTimeout();
+            //     nTrials = 0;
+            // }
+            // continue;
+            cout<<"Waiting for trigger..."<<endl;
+            //fStorePixHit->Terminate();
+            cout<<"Triggers to the MOSAIC #" << iboard <<" (trgCount) : "<<trgCount<<endl;
+            if (trgCount > 0){
+                cout<<"ROOT files ready to be closed"<<endl;
             }
-            continue;
-            
         } else {
 
             shared_ptr<TBoardConfig> boardConfig = fDevice->GetBoardConfig( iboard );
@@ -219,6 +229,7 @@ unsigned int TDeviceHitScan::ReadEventData( const unsigned int iboard, int nTrig
 
                 if ( readDataFlag == MosaicDict::kTRGRECORDER_EVENT ) {
                     trgNum = myMOSAIC->GetTriggerNum();
+                    trgCount = myMOSAIC->GetTriggerCount();	
                     trgTime = myMOSAIC->GetTriggerTime();
                     if ( GetVerboseLevel() > kULTRACHATTY ) {
                         cout << "TDeviceHitScan::ReadEventData() - board " 
@@ -309,6 +320,7 @@ void TDeviceHitScan::StartReadout()
 //___________________________________________________________________
 void TDeviceHitScan::StopReadout()
 {
+    fStorePixHit->Terminate();
     for ( unsigned int iboard = 0; iboard < fDevice->GetNBoards(false); iboard++ ) {
         
         shared_ptr<TReadoutBoardMOSAIC> myMOSAIC = dynamic_pointer_cast<TReadoutBoardMOSAIC>(fDevice->GetBoard( iboard ));
@@ -316,11 +328,12 @@ void TDeviceHitScan::StopReadout()
         shared_ptr<TReadoutBoardDAQ> myDAQBoard = dynamic_pointer_cast<TReadoutBoardDAQ>(fDevice->GetBoard( iboard ));
         
         if ( myMOSAIC ) {
+            cout<<"Trigger Count MOSAIC : "<<myMOSAIC->GetTriggerCount()<<endl;
             myMOSAIC->StopRun();
         }
         if ( myDAQBoard ) {
             myDAQBoard->PowerOff();
         }
     }
+    
 }
-

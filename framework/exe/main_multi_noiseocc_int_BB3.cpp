@@ -13,10 +13,13 @@
 #include "TReadoutBoard.h"
 #include "TSetup.h"
 #include "TDevice.h"
+#include "TDeviceHitScan.h"
 #include "TScanConfig.h"
 #include "TMultiDeviceOperator.h"
 #include "TBoardConfig.h"
 
+bool TMultiDeviceOperator::follow = false;
+bool TDeviceHitScan::follow1 =false;
 using namespace std;
 
 // Example of usage : for a verbosity level 3

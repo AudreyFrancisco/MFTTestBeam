@@ -1,0 +1,2 @@
+/opt/alisw/el7/GCC-Toolchain/v7.3.0-alice2-9/bin/ar qc ../../lib/libCOMMON.a  CMakeFiles/COMMON.dir/Common.cpp.o CMakeFiles/COMMON.dir/TVerbosity.cpp.o
+/opt/alisw/el7/GCC-Toolchain/v7.3.0-alice2-9/bin/ranlib ../../lib/libCOMMON.a

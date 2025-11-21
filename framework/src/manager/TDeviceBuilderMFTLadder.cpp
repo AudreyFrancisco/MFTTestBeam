@@ -3,6 +3,7 @@
 #include <stdexcept>
 #include <stdlib.h>
 #include <unistd.h>
+#include <vector>
 #include "TDevice.h"
 #include "TDeviceBuilderMFTLadder.h"
 #include "TBoardConfig.h"
@@ -148,10 +149,9 @@ void TDeviceBuilderMFTLadder::InitSetup()
     
     auto newBoard = make_shared<TReadoutBoardMOSAIC>( boardConfig );
     fCurrentDevice->AddBoard( newBoard );
-    
+  
     for (unsigned int i = 0; i < fCurrentDevice->GetNChips(); i++) {
-        
-        shared_ptr<TChipConfig> chipConfig = fCurrentDevice->GetChipConfig(i);
+      shared_ptr<TChipConfig> chipConfig = fCurrentDevice->GetChipConfig(4-i);//always set the chip config from the chip with ChipId==8
         int control  = chipConfig->GetParamValue("CONTROLINTERFACE");
         int receiver = chipConfig->GetParamValue("RECEIVER");
         if (control  < 0) {
@@ -175,13 +175,14 @@ void TDeviceBuilderMFTLadder::InitSetup()
             receiver = boardConfig->GetRCVMAP(index);
             chipConfig->SetParamValue("RECEIVER", receiver);
         }
-        chipConfig->SetPreviousId(0xf); // see page 75 alpide manual (section 3.8.3)
-        chipConfig->SetInitialToken(false); // see page 75 alpide manual (section 3.8.3)
-        auto alpide = make_shared<TAlpide>( chipConfig );
-        alpide->SetReadoutBoard( fCurrentDevice->GetBoard(0) );
-        fCurrentDevice->AddChip( alpide );
-        (fCurrentDevice->GetBoard(0))->AddChipConfig( chipConfig );
-    }
+	chipConfig->SetPreviousId(0xf); // see page 75 alpide manual (section 3.8.3)
+	chipConfig->SetInitialToken(false); // see page 75 alpide manual (section 3.8.3)
+    auto alpide = make_shared<TAlpide>( chipConfig );
+	alpide->SetReadoutBoard( fCurrentDevice->GetBoard(0) );
+	fCurrentDevice->AddChip( alpide );
+	(fCurrentDevice->GetBoard(0))->AddChipConfig(chipConfig);
+
+}
 
     // Check if the device id was given when TSetup or in the config file.
     // We assume that the non-zero device id in the config file must be used if no 
@@ -190,8 +191,7 @@ void TDeviceBuilderMFTLadder::InitSetup()
     if ( (fCurrentDevice->GetDeviceId() == 0) && (configDeviceId != 0)  ) {
         fCurrentDevice->SetDeviceId( configDeviceId );
     }
-
-    fCurrentDevice->EnableClockOutputs( true );
+	fCurrentDevice->EnableClockOutputs( true );
     try {
         CheckControlInterface();
     } catch ( runtime_error &err ) {

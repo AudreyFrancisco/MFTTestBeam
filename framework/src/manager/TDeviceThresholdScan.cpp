@@ -124,7 +124,8 @@ void TDeviceThresholdScan::Go()
             fChipDecoder->SetScanHisto( fScanHisto );
             // Read data for all boards
             for ( unsigned int ib = 0; ib < fDevice->GetNBoards(false); ib++ ) {
-                ReadEventData( ib );
+                cout << "Reading data for Mosaic board " << ib <<endl; 
+		ReadEventData( ib );
             }
             // next charge
             deltaV += fChargeStep;

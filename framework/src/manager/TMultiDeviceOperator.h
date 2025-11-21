@@ -19,7 +19,10 @@
 #include <vector>
 #include <string>
 #include <thread>
+#include <csignal>
+#include <iostream>
 #include "TVerbosity.h"
+
 
 class TDevice;
 class TDeviceHitScan;
@@ -33,7 +36,8 @@ enum class MultiDeviceScanType {
 class TMultiDeviceOperator : public TVerbosity {
 
 private: 
-
+    //Follower
+    
     /// vector of setup, owned by the class
     std::vector<std::shared_ptr<TSetup>> fSetups;
 
@@ -63,7 +67,8 @@ private:
     std::string fName;
 
 public: 
-
+    //follower
+    static bool follow;
     /// default constructor
     TMultiDeviceOperator();
     
@@ -81,6 +86,12 @@ public:
 
     /// close the admission to any additional setup
     void CloseAdmission(); 
+    //Stop the acquisition 
+    static void signalHandler(int signal) {
+     if (signal == SIGINT) {
+        follow = true;
+     }
+ }
 
     /// perform the scan of the devices
     void Go();
@@ -108,6 +119,7 @@ private:
     /// perform a digital scan on all devices
     void GoDigitalScan();
 
+   
     /// perform a noise occupancy scan on all devices
     void GoNoiseOccScan();
 

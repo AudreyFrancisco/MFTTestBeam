@@ -7,6 +7,7 @@
 #include "TDeviceOccupancyScan.h"
 #include "TReadoutBoard.h"
 #include "TAlpide.h"
+#include <csignal>
 #include "TScanConfig.h"
 #include <iostream>
 #include <stdexcept>
@@ -242,6 +243,8 @@ void TMultiDeviceOperator::GoNoiseOccScan()
     const int nTrains = nTriggers / nTriggersPerTrain;
     const int nRest   = nTriggers % nTriggersPerTrain;
     int nTrigsThisTrain = 0;
+    
+
 
     cout << "TMultiDeviceOperator::GoNoiseOccScan() - nTriggers: " << nTriggers << endl;
     cout << "TMultiDeviceOperator::GoNoiseOccScan() - nTriggersPerTrain: " << nTriggersPerTrain << endl;
@@ -250,7 +253,10 @@ void TMultiDeviceOperator::GoNoiseOccScan()
 
 
     for ( int itrain = 0; itrain <= nTrains; itrain ++ ) { 
-
+        signal(SIGINT, signalHandler);
+        if (follow==true){
+            break;
+        }
         cout << "TMultiDeviceOperator::GoNoiseOccScan() - trains: " << itrain << endl;   
         if ( itrain == nTrains ) {
             nTrigsThisTrain = nRest;
@@ -259,11 +265,11 @@ void TMultiDeviceOperator::GoNoiseOccScan()
         }
         // Send triggers for all boards
         DoTrigger( nTrigsThisTrain );
-
         // Read data for all boards, multithread (one per board)
         ReadEventData( nTrigsThisTrain );
-
+        
     } // end of loop on trigger trains
+    
 }
 
 //___________________________________________________________________

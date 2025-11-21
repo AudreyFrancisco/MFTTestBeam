@@ -9,28 +9,38 @@
 #include <iostream>
 #include <cstdlib>
 #include <string>
+#include <csignal>
 #include <stdexcept>
 #include "TReadoutBoard.h"
 #include "TSetup.h"
 #include "TDevice.h"
+#include "TDeviceHitScan.h"
 #include "TScanConfig.h"
 #include "TMultiDeviceOperator.h"
 #include "TBoardConfig.h"
 
+bool TMultiDeviceOperator::follow = false;
+bool TDeviceHitScan::follow1 =false;
 using namespace std;
 
 // Example of usage : for a verbosity level 3
 // ./test_multi_digitalscan 3
 //
 
-int main(int argc, char** argv) {
 
+
+int main(int argc, char** argv) {
     TMultiDeviceOperator myOperator;
     myOperator.SetScanType( MultiDeviceScanType::kNOISE_OCC_SCAN );
+    char suffix2[20];
     if ( argc >= 2 ) {
         const int level = atoi(argv[1]);
         myOperator.SetVerboseLevel( level );
-    } else {
+       if (argc==3){
+        sprintf(suffix2,"%s",argv[2]);
+           }
+    } 
+    else {
         myOperator.SetVerboseLevel( 2 );
     }
 
@@ -39,15 +49,21 @@ int main(int argc, char** argv) {
     time_t       t = time(0);   // get time now
     struct tm *now = localtime( & t );
     sprintf(suffix, "%02d%02d%02d_%02d%02d%02d", now->tm_year - 100, now->tm_mon + 1, now->tm_mday, now->tm_hour, now->tm_min, now->tm_sec);
-    sprintf(fName, "multinoiseScan_%s.dat", suffix);
+    if (argc<3){    
+        sprintf(fName, "multinoiseScan_%s.dat", suffix);
+       }
+    else if (argc==3){
+        sprintf(fName,"multinoiseScan_%s_%s.dat", suffix,suffix2);
+    }
     myOperator.SetPrefixFilename( fName );
     try {
-        myOperator.AddSetup( "../config/multiboard/ConfigIBtelescope_NoiseOccScan.cfg"); // internal trigger config is given by the Master MOSAIC
-        myOperator.AddSetup( "../config/multiboard/ConfigMFTladder_NoiseOccScan_ladder1.cfg"); // Slave
+//        myOperator.AddSetup( "../config/multiboard/ConfigIBtelescope_NoiseOccScan.cfg"); // internal trigger config is given by the Master MOSAIC
+        myOperator.AddSetup( "../config/multiboard/ConfigMFTladder_NoiseOccScan_ladder1.cfg"); // Master
         myOperator.AddSetup( "../config/multiboard/ConfigMFTladder_NoiseOccScan_ladder2.cfg"); // Slave
         myOperator.AddSetup( "../config/multiboard/ConfigMFTladder_NoiseOccScan_ladder3.cfg"); // Slave
-
-        myOperator.CloseAdmission();
+        myOperator.AddSetup( "../config/multiboard/ConfigMFTladder_NoiseOccScan_ladder4.cfg"); // Slave
+        
+        myOperator.CloseAdmission(); 
         myOperator.Go();
         myOperator.Terminate();
     } catch ( exception& msg ) {

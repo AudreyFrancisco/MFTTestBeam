@@ -93,6 +93,7 @@ void Pulser::run(uint32_t numPulses)
 
 	wbb->addWrite(baseAddress+regNumPulses, numPulses);
 	execute();
+
 }
 
 //

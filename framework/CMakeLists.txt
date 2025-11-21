@@ -82,7 +82,7 @@ add_subdirectory(src/manager)
 
 foreach (EXECNAME
     mosaic
-    fifo
+#   fifo
     digitalscan
     roottest
     thresholdscan

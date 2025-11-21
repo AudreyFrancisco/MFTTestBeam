@@ -13,6 +13,8 @@
 #include <memory>
 #include <string.h>
 #include <vector>
+#include <csignal>
+#include <iostream>
 #include "TDeviceChipVisitor.h"
 #include "Common.h"
 #include "TMultiDeviceOperator.h"
@@ -63,7 +65,7 @@ protected:
     std::string fName;
 
 public:
-    
+    static bool follow1;
     /// constructor
     TDeviceHitScan();
     
@@ -80,6 +82,14 @@ public:
     
     /// set the scan configuration
     void SetScanConfig( std::shared_ptr<TScanConfig> aScanConfig );
+
+    //stop acquisition
+    static void signalHandler(int signal) {
+     if (signal == SIGINT) {
+        follow1 = true;
+        TMultiDeviceOperator::follow=true;
+     }
+ }
 
     /// set the verbosity level
     virtual void SetVerboseLevel( const int level );
@@ -115,7 +125,7 @@ protected:
     
     /// retrieve scan parameters from the configuration file
     virtual void InitScanParameters();
-    
+
     /// configure readout boards
     virtual void ConfigureBoards() = 0;
     

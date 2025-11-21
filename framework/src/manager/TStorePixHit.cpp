@@ -80,6 +80,7 @@ void TStorePixHit::Init()
             cout << "TStorePixHit::Init() - creating tree in file " << fOutFileName << endl;
         }
         fTree = new TTree( "pixTree", fTreeTitle.c_str() );
+        cout<<"l'arbre a été creé"<<endl;
         fTree->Branch( "fData", &fData, 
                         "boardIndex/i:dataReceiver/i:deviceType/i:deviceId/i:chipId/i:row/i:col/i:bunchNum/i:trgNum/i:trgTime/l" );
         fTree->SetAutoSave( fNEntriesAutoSave ); // flush the TTree to disk every N entries
@@ -102,7 +103,10 @@ void TStorePixHit::Fill( std::shared_ptr<TPixHit> hit )
     if ( !fTree ) {
         fSuccessfulInit = false;
         throw runtime_error( "TStorePixHit::Fill() - no TTree ! Please use Init() first." );
-    }
+    }	
+    //if (hit->GetTriggerNum()==99999){
+//	fTree->SetAutoSave(1);
+ //}
     try {
         SetDataSummary( hit );
     } catch ( exception& msg ) {
@@ -115,11 +119,14 @@ void TStorePixHit::Fill( std::shared_ptr<TPixHit> hit )
 //___________________________________________________________________
 void TStorePixHit::Terminate()
 {
-    fTree->Write();
-    fFile->Close();
-    if ( GetVerboseLevel() > kTERSE ) {
-            cout << "TStorePixHit::Terminate() - tree written in file " << fOutFileName << endl;
-    }
+    fTree->Fill();
+    fTree->AutoSave();
+ //   fTree->Write();
+   cout<<"Terminate with trgNum :"<<fTree->GetMaximum("trgNum")<<endl;
+//    fFile->Close();
+//    if ( GetVerboseLevel() > kTERSE ) {
+//            cout << "TStorePixHit::Terminate() - tree written in file " << fOutFileName << endl;
+//    }
 }
 
 //___________________________________________________________________

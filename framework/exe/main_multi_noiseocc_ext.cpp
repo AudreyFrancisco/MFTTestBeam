@@ -13,10 +13,13 @@
 #include "TReadoutBoard.h"
 #include "TSetup.h"
 #include "TDevice.h"
+#include "TDeviceHitScan.h"
 #include "TScanConfig.h"
 #include "TMultiDeviceOperator.h"
 #include "TBoardConfig.h"
 
+bool TMultiDeviceOperator::follow = false;
+bool TDeviceHitScan::follow1 =false;
 using namespace std;
 
 // Example of usage : for a verbosity level 3
@@ -42,10 +45,11 @@ int main(int argc, char** argv) {
     sprintf(fName, "multinoiseScan_%s.dat", suffix);
     myOperator.SetPrefixFilename( fName );
     try {
-        myOperator.AddSetup( "../config/multiboard/ConfigIBtelescope_NoiseOccScan_ext.cfg"); // external trigger config is given by the Master MOSAIC
+        //myOperator.AddSetup( "../config/multiboard/ConfigIBtelescope_NoiseOccScan_ext.cfg"); // external trigger config is given by the Master MOSAIC
         myOperator.AddSetup( "../config/multiboard/ConfigMFTladder_NoiseOccScan_ladder1.cfg"); // Slave
         myOperator.AddSetup( "../config/multiboard/ConfigMFTladder_NoiseOccScan_ladder2.cfg"); // Slave
         myOperator.AddSetup( "../config/multiboard/ConfigMFTladder_NoiseOccScan_ladder3.cfg"); // Slave
+        myOperator.AddSetup( "../config/multiboard/ConfigMFTladder_NoiseOccScan_ladder4.cfg"); // Slave
         myOperator.CloseAdmission();
         myOperator.Go();
         myOperator.Terminate();

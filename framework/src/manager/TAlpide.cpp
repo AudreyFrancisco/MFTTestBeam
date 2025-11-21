@@ -1091,6 +1091,8 @@ int TAlpide::ConfigureMaskStage( int nPix, const int iStage )
             << DecomposeChipId() << " , one complete row " << std::dec << iStage << endl;
         }
         WritePixRegRow( AlpidePixConfigReg::MASK_ENABLE, false, iStage );
+        cout << "TAlpide::ConfigureMaskStage() - chip id = "
+        << DecomposeChipId() << " , one complete row " << std::dec << iStage << endl;
         WritePixRegRow( AlpidePixConfigReg::PULSE_ENABLE, true, iStage );
         return iStage;
     } else {
@@ -1108,7 +1110,8 @@ int TAlpide::ConfigureMaskStage( int nPix, const int iStage )
         }
         return (iStage % 512);
     }
-}
+ }
+
 
 
 //___________________________________________________________________
@@ -1275,6 +1278,9 @@ void TAlpide::BaseConfigMask()
     }
     // initialisation of fixed mask
     WritePixRegAll( AlpidePixConfigReg::MASK_ENABLE,  false );
+    //for (int i=100;i<200;i++){
+    //    WritePixRegRow(AlpidePixConfigReg::MASK_ENABLE,  true, i );
+    //}
     WritePixRegAll( AlpidePixConfigReg::PULSE_ENABLE, false );
 }
 

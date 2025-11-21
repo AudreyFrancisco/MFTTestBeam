@@ -6,7 +6,7 @@
 
 using namespace std;
 
-const int  TChipConfig::ITHR    = 51;
+const int  TChipConfig::ITHR    = 52;
 const int  TChipConfig::IDB     = 29;
 const int  TChipConfig::VCASN   = 50;
 const int  TChipConfig::VCASN2  = 62;

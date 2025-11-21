@@ -1,0 +1,30 @@
+#IncludeRegexLine: ^[ 	]*[#%][ 	]*(include|import)[ 	]*[<"]([^">]+)([">])
+
+#IncludeRegexScan: ^.*$
+
+#IncludeRegexComplain: ^$
+
+#IncludeRegexTransform: 
+
+/home/banco/MultiLadderOperation/framework/src/common/Common.cpp
+iomanip
+-
+iostream
+-
+string
+-
+Common.h
+/home/banco/MultiLadderOperation/framework/src/common/Common.h
+
+/home/banco/MultiLadderOperation/framework/src/common/Common.h
+string
+-
+
+/home/banco/MultiLadderOperation/framework/src/common/TVerbosity.cpp
+stdlib.h
+-
+TVerbosity.h
+/home/banco/MultiLadderOperation/framework/src/common/TVerbosity.h
+
+/home/banco/MultiLadderOperation/framework/src/common/TVerbosity.h
+

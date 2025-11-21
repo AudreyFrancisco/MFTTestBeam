@@ -31,7 +31,8 @@ using namespace std;
 // If you want to see the available options, do :
 // ./test_thresholdscan -h
 //
-
+bool TDeviceHitScan::follow1 =false;
+bool TMultiDeviceOperator::follow=false;
 int main(int argc, char** argv) {
     
     TSetup mySetup;

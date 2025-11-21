@@ -26,6 +26,8 @@
 #include "TBoardConfig.h"
 
 using namespace std;
+bool TDeviceHitScan::follow1 =false;
+bool TMultiDeviceOperator::follow=false;
 
 // Example of usage : if 25 is the id of the tested ladder and you want verbosity level 1
 // ./test_noiseocc -v 1 -c ../config/ConfigMFTladder_NoiseOccScan.cfg -l 25
